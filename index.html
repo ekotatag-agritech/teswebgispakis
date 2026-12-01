@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="author" content="Eko Tatag Suhono (@EkoTatag-AgriTech)">
-    <title>Sensus Kelapa BPP Pakis | EkoTatag-AgriTech</title>
+    <title>Sensus Kelapa BPP Tegalrejo | EkoTatag-AgriTech</title>
     <link rel="stylesheet" href="https://unpkg.com" />
     <style>
         body, html { margin: 0; padding: 0; height: 100%; overflow: hidden; }
@@ -82,7 +82,7 @@
 
 <script>
     // 1. KONFIGURASI & VARIABEL GLOBAL
-    const scriptURL = 'https://google.com';
+    const scriptURL = 'https://script.google.com/macros/s/AKfycbw3yVn-hsJyIStJz46djpjXVNfWSigYR6WmY_Th3KqoC9H0vlkQYKmwQEtj06LRfThk/exec';
     var map = L.map('map', { maxZoom: 22 }).setView([-7.45, 110.27], 15);
     var daftarPohon = []; 
     var geoLayer;
@@ -130,7 +130,7 @@
     });
 
     // 5. LOAD AREA DESA (TopoJSON) & DATA SHEET
-    fetch('batas_pakis.json')
+    fetch('batas_tegalrejo.json')
         .then(res => res.json())
         .then(topoData => {
             var objectName = Object.keys(topoData.objects)[0];
@@ -182,7 +182,7 @@
         return marker;
     }
 
-    // 7. INTERAKSI SIMPAN DATA (Deteksi NAME_4)
+    // 7. INTERAKSI SIMPAN DATA (Deteksi NAMOBJ)
     map.on('click', function(e) {
         if (!geoLayer) return;
         var lat = e.latlng.lat;
@@ -197,15 +197,15 @@
 
         var match = leafletPip.pointInLayer([lng, lat], geoLayer);
         if (match.length > 0) {
-            var poligonDesa = match.find(layer => layer.feature && layer.feature.properties && layer.feature.properties.NAME_4);
+            var poligonDesa = match.find(layer => layer.feature && layer.feature.properties && layer.feature.properties.NAMOBJ);
             if (poligonDesa) {
-                var desa = poligonDesa.feature.properties.NAME_4;
+                var desa = poligonDesa.feature.properties.NAMOBJ;
                 simpanTitik(lat, lng, desa);
             } else {
-                alert("Klik berada di dalam batas kecamatan, namun nama desa (NAME_4) tidak ditemukan.");
+                alert("Klik berada di dalam batas kecamatan, namun nama desa (NAMOBJ) tidak ditemukan.");
             }
         } else {
-            alert("Klik di luar area Kecamatan Pakis!");
+            alert("Klik di luar area Kecamatan Tegalrejo!");
         }
     });
 
@@ -256,7 +256,7 @@
     }
 
     // 9. TAMPILKAN REKAP LAPORAN PER DESA (CSV)
-    const laporanCSV = 'TEMPEL_LINK_CSV_TAB_LAPORAN_DISINI';
+    const laporanCSV = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vR8KvhfI1qtWOFBufn_pQ4vnkMzfq7RermavrJkx_NS0rhFBljLNDTHdrq6EOxS8-gFud71mB3suEfo/pub?gid=374628821&single=true&output=csv';
 
     function bukaLaporan() {
         document.getElementById('modalLaporan').style.display = 'flex';
