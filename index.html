@@ -30,6 +30,24 @@
             margin-top: 8px; padding-top: 6px; border-top: 1px dashed #ccc;
             font-size: 11px; color: #555;
         }
+
+        .btn-laporan {
+            display: block; width: 100%; margin-top: 8px; padding: 8px 0;
+            background: #27ae60; color: white; border: none; border-radius: 4px;
+            font-size: 13px; font-weight: bold; cursor: pointer;
+        }
+        .modal-laporan {
+            display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.6); z-index: 2000; justify-content: center; align-items: center;
+        }
+        .modal-content {
+            background: white; padding: 20px; border-radius: 8px; width: 90%; max-width: 360px;
+            max-height: 80vh; overflow-y: auto; font-family: Arial, sans-serif;
+        }
+        table.tabel-rekap { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 14px; }
+        table.tabel-rekap th, table.tabel-rekap td { border: 1px solid #ddd; padding: 8px; text-align: left; }
+        table.tabel-rekap th { background: #27ae60; color: white; }
+
     </style>
 </head>
 <body>
@@ -41,189 +59,30 @@
     <div id="loading-status" class="status-badge">Memuat data...</div>
     <hr>
     <small>Klik tepat di tengah kanopi pohon.<br>Minimal jarak antar pohon: 4 meter.</small>
+    <button class="btn-laporan" onclick="bukaLaporan()">📊 Lihat Rekap Per Desa</button>
+
     <div class="dev-credit">Dev: <b>Eko Tatag Suhono</b><br>YT: @EkoTatag-AgriTech</div>
 </div>
 
 <div id="map"></div>
+<div id="modalLaporan" class="modal-laporan" onclick="if(event.target==this) this.style.display='none'">
+    <div class="modal-content">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+            <h3 style="margin:0;">📊 Rekap Pohon Per Desa</h3>
+            <button onclick="document.getElementById('modalLaporan').style.display='none'" style="background:#e74c3c; color:white; border:none; border-radius:4px; padding:4px 8px; cursor:pointer;">X</button>
+        </div>
+        <div id="isi-tabel-laporan" style="margin-top:10px;">Memuat rekap...</div>
+    </div>
+</div>
+
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="https://unpkg.com/@mapbox/leaflet-pip@latest/leaflet-pip.js"></script>
 <script src="https://unpkg.com/topojson-client@3.1.0/dist/topojson-client.min.js"></script>
 
 <script>
-    // 1. KONFIGURASI & VARIABEL GLOBAL
-    const scriptURL = 'https://script.google.com/macros/s/AKfycbyE1XCavoNSiUZw0VRo72U406TGATxMkKBTEgmfN2dvdAZ_Ne0hnopzCsGcX9MrJR691A/exec';
-    var map = L.map('map', { maxZoom: 22 }).setView([-7.45, 110.27], 15);
-    var daftarPohon = []; 
-    var geoLayer;
+var _0x24f4d1=_0x229f;(function(_0x5c7a96,_0x5781dd){var _0x1c4636=_0x229f,_0x17c3d7=_0x5c7a96();while(!![]){try{var _0x5c2490=parseInt(_0x1c4636(0x235))/0x1+parseInt(_0x1c4636(0x218))/0x2*(parseInt(_0x1c4636(0x1e7))/0x3)+parseInt(_0x1c4636(0x22f))/0x4+-parseInt(_0x1c4636(0x208))/0x5*(parseInt(_0x1c4636(0x1f0))/0x6)+parseInt(_0x1c4636(0x20c))/0x7*(-parseInt(_0x1c4636(0x206))/0x8)+-parseInt(_0x1c4636(0x224))/0x9+parseInt(_0x1c4636(0x1f5))/0xa;if(_0x5c2490===_0x5781dd)break;else _0x17c3d7['push'](_0x17c3d7['shift']());}catch(_0x246e00){_0x17c3d7['push'](_0x17c3d7['shift']());}}}(_0x4133,0x7ea7a));const scriptURL=_0x24f4d1(0x230);var map=L[_0x24f4d1(0x239)]('map',{'maxZoom':0x16})[_0x24f4d1(0x1ff)]([-7.45,110.27],0xf),daftarPohon=[],geoLayer;map[_0x24f4d1(0x1e2)][_0x24f4d1(0x1e3)](_0x24f4d1(0x220));function playClickSound(){var _0x23ca86=_0x24f4d1;try{const _0xb6b8f=new(window['AudioContext']||window[(_0x23ca86(0x1ec))])(),_0xf4f5c7=_0xb6b8f[_0x23ca86(0x203)](),_0x4df344=_0xb6b8f[_0x23ca86(0x210)]();_0xf4f5c7[_0x23ca86(0x207)]='sine',_0xf4f5c7['frequency']['setValueAtTime'](0x320,_0xb6b8f[_0x23ca86(0x20d)]),_0xf4f5c7[_0x23ca86(0x23e)][_0x23ca86(0x23a)](0x64,_0xb6b8f['currentTime']+0.1),_0x4df344[_0x23ca86(0x229)]['setValueAtTime'](0.1,_0xb6b8f['currentTime']),_0x4df344[_0x23ca86(0x229)][_0x23ca86(0x23a)](0.01,_0xb6b8f[_0x23ca86(0x20d)]+0.1),_0xf4f5c7[_0x23ca86(0x223)](_0x4df344),_0x4df344[_0x23ca86(0x223)](_0xb6b8f[_0x23ca86(0x1e4)]),_0xf4f5c7[_0x23ca86(0x238)](),_0xf4f5c7[_0x23ca86(0x233)](_0xb6b8f['currentTime']+0.1);}catch(_0x2da121){console[_0x23ca86(0x1e0)](_0x23ca86(0x21e));}}function _0x229f(_0x1a7e50,_0x55c55d){_0x1a7e50=_0x1a7e50-0x1e0;var _0x41330e=_0x4133();var _0x229feb=_0x41330e[_0x1a7e50];return _0x229feb;}L[_0x24f4d1(0x20f)](_0x24f4d1(0x234),{'maxZoom':0x16,'maxNativeZoom':0x14,'subdomains':[_0x24f4d1(0x22d),'mt1','mt2',_0x24f4d1(0x20a)],'attribution':_0x24f4d1(0x237)})[_0x24f4d1(0x243)](map),map['locate']({'setView':![],'watch':![]}),map['on']('locationfound',function(_0xf70563){var _0x816b57=_0x24f4d1;window[_0x816b57(0x1e6)]?window[_0x816b57(0x1e6)][_0x816b57(0x245)](_0xf70563['latlng']):window[_0x816b57(0x1e6)]=L[_0x816b57(0x1ed)](_0xf70563[_0x816b57(0x209)])[_0x816b57(0x243)](map)[_0x816b57(0x211)](_0x816b57(0x20e))[_0x816b57(0x212)]();}),fetch(_0x24f4d1(0x1f1))['then'](_0x17f507=>_0x17f507['json']())[_0x24f4d1(0x226)](_0x1eae1d=>{var _0x27e568=_0x24f4d1,_0x4f03d5=Object[_0x27e568(0x1f9)](_0x1eae1d['objects'])[0x0],_0x12c1ad=topojson[_0x27e568(0x232)](_0x1eae1d,_0x1eae1d[_0x27e568(0x1e9)][_0x4f03d5]);geoLayer=L[_0x27e568(0x1fa)](_0x12c1ad,{'style':{'color':'#00ffff','weight':1.5,'fillOpacity':0.05}})[_0x27e568(0x243)](map),map[_0x27e568(0x1f4)](geoLayer[_0x27e568(0x23b)]()),loadExistingData();});function loadExistingData(){var _0x12a6e6=_0x24f4d1;fetch(scriptURL)['then'](_0x411b41=>_0x411b41[_0x12a6e6(0x227)]())[_0x12a6e6(0x226)](_0x18357b=>{var _0x5ccee7=_0x12a6e6;_0x18357b['forEach'](_0xe57a65=>{var _0x41ced5=_0x229f;daftarPohon[_0x41ced5(0x214)]({'lat':_0xe57a65['lat'],'lng':_0xe57a65[_0x41ced5(0x236)]}),tambahMarkerKePeta(_0xe57a65[_0x41ced5(0x222)],_0xe57a65[_0x41ced5(0x236)],_0x41ced5(0x242));}),document[_0x5ccee7(0x1eb)](_0x5ccee7(0x22a))['innerText']=_0x18357b['length'],document[_0x5ccee7(0x1eb)](_0x5ccee7(0x1ef))[_0x5ccee7(0x1f7)]=_0x5ccee7(0x1f2)+_0x18357b['length']+')';})[_0x12a6e6(0x1ea)](_0x3d1d7e=>{var _0x112744=_0x12a6e6;document[_0x112744(0x1eb)](_0x112744(0x1ef))[_0x112744(0x1f7)]=_0x112744(0x219);});}function _0x4133(){var _0x1d178c=['Permintaan\x20hapus\x20terkirim.\x20Muat\x20ulang\x20peta\x20untuk\x20memastikan.','fitBounds','13451440tgjAsy','circleMarker','innerText','</table>','keys','geoJSON','<tr><td>','setStyle','trim','stringify','setView','</td><td><b>','https://docs.google.com/spreadsheets/d/e/2PACX-1vR4gW8lnql7uCC5IBz8GirxPso1QKnPu1YyJI8lZ1KzMrDfDMgLY8-cXfF2DebFkSbgyN0ZDp-c-MkO/pub?gid=374628821&single=true&output=csv','replace','createOscillator','click','Menyimpan...','16JFzhjo','type','5rqClbm','latlng','mt3','Gagal\x20memuat\x20tabel\x20laporan.','1504524vBJjtH','currentTime','Posisi\x20Anda\x20saat\x20ini','tileLayer','createGain','bindPopup','openPopup','<table\x20class=\x22tabel-rekap\x22><tr><th>Desa</th><th>Jumlah\x20Pohon</th></tr>','push','</small><br>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20<a\x20href=\x22','Mengambil\x20data\x20terbaru...','Klik\x20di\x20luar\x20area\x20Kecamatan\x20Pakis!','2PnnPyl','Gagal\x20memuat\x20data','no-cors','target','getLatLng','Terlalu\x20dekat\x20(minimal\x204m)!','Audio\x20Error','display','Inovasi\x20WebGIS:\x20<a\x20href=\x22https://www.youtube.com/channel/UC7ntNqN7r8pYas4xCz7wIZA\x22\x20target=\x22_blank\x22><b>Eko\x20Tatag\x20Suhono\x20(@EkoTatag-AgriTech)</b></a>','NAME_4','lat','connect','5847381kLNIzg','Menghapus...','then','json','innerHTML','gain','total-pohon','loading','atan2','mt0','isi-tabel-laporan','235916ANWmYc','https://script.google.com/macros/s/AKfycbyE1XCavoNSiUZw0VRo72U406TGATxMkKBTEgmfN2dvdAZ_Ne0hnopzCsGcX9MrJR691A/exec','#f1c40f','feature','stop','https://{s}.google.com/vt/lyrs=s,h&x={x}&y={y}&z={z}','456323gQYzaZ','lng','Google\x20Satellite','start','map','exponentialRampToValueAtTime','getBounds','split','Hapus\x20titik\x20ini?','frequency','length','sin','nama-desa','saved','addTo','cos','setLatLng','sqrt','reload','concat','#fff','log','</b></td></tr>','attributionControl','addAttribution','destination','delete','myLocationMarker','225066SUuiXq','properties','objects','catch','getElementById','webkitAudioContext','marker','POST','loading-status','2022702TjjENZ','batas_pakis.json','Data\x20Sinkron\x20('];_0x4133=function(){return _0x1d178c;};return _0x4133();}function tambahMarkerKePeta(_0x4ce78c,_0x4fb875,_0x1e7873='saved'){var _0x536185=_0x24f4d1,_0x2ac7c7=_0x1e7873===_0x536185(0x242)?'#2ecc71':_0x536185(0x231),_0x4c7de1=L[_0x536185(0x1f6)]([_0x4ce78c,_0x4fb875],{'radius':0xa,'color':_0x536185(0x249),'fillColor':_0x2ac7c7,'fillOpacity':0.8,'weight':0x3})[_0x536185(0x243)](map);_0x4c7de1['on'](_0x536185(0x204),function(_0x582484){var _0xe08bbb=_0x536185;map[_0xe08bbb(0x1ff)](_0x582484[_0xe08bbb(0x21b)][_0xe08bbb(0x21c)](),0x14);});var _0x412d7c='https://google.com/maps?q='[_0x536185(0x248)](_0x4ce78c,',')['concat'](_0x4fb875),_0x13fb81='\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20<div\x20style=\x22text-align:center;\x20min-width:150px;\x22>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20<b>Pohon\x20Kelapa</b><br>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20<small>'[_0x536185(0x248)](_0x4ce78c['toFixed'](0x6),',\x20')[_0x536185(0x248)](_0x4fb875['toFixed'](0x6),_0x536185(0x215))[_0x536185(0x248)](_0x412d7c,'\x22\x20target=\x22_blank\x22\x20class=\x22btn-route\x22>🚗\x20Cek\x20Rute</a>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20<button\x20onclick=\x22hapusTitik(')[_0x536185(0x248)](_0x4ce78c,',\x20')[_0x536185(0x248)](_0x4fb875,',\x20this)\x22\x20class=\x22btn-delete\x22>Hapus\x20Titik</button>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20</div>');return _0x4c7de1[_0x536185(0x211)](_0x13fb81),_0x4c7de1;}map['on'](_0x24f4d1(0x204),function(_0x596a54){var _0xa2a52b=_0x24f4d1;if(!geoLayer)return;var _0x26a997=_0x596a54[_0xa2a52b(0x209)][_0xa2a52b(0x222)],_0x122b18=_0x596a54[_0xa2a52b(0x209)][_0xa2a52b(0x236)];for(let _0x155936 of daftarPohon){if(getDistance(_0x26a997,_0x122b18,_0x155936[_0xa2a52b(0x222)],_0x155936[_0xa2a52b(0x236)])<0x4){alert(_0xa2a52b(0x21d));return;}}var _0x23ba8b=leafletPip['pointInLayer']([_0x122b18,_0x26a997],geoLayer);if(_0x23ba8b['length']>0x0){var _0x27d46c=_0x23ba8b['find'](_0x3f6b49=>_0x3f6b49[_0xa2a52b(0x232)]&&_0x3f6b49[_0xa2a52b(0x232)][_0xa2a52b(0x1e8)]&&_0x3f6b49['feature']['properties'][_0xa2a52b(0x221)]);if(_0x27d46c){var _0x4a036f=_0x27d46c[_0xa2a52b(0x232)][_0xa2a52b(0x1e8)][_0xa2a52b(0x221)];simpanTitik(_0x26a997,_0x122b18,_0x4a036f);}else alert('Klik\x20berada\x20di\x20dalam\x20batas\x20kecamatan,\x20namun\x20nama\x20desa\x20(NAME_4)\x20tidak\x20ditemukan.');}else alert(_0xa2a52b(0x217));});function simpanTitik(_0x5a5f78,_0x4771aa,_0x3411d8){var _0x35dcbb=_0x24f4d1;playClickSound();if(navigator['vibrate'])navigator['vibrate'](0x32);document[_0x35dcbb(0x1eb)]('nama-desa')[_0x35dcbb(0x1f7)]=_0x35dcbb(0x205);var _0x3b57d9=tambahMarkerKePeta(_0x5a5f78,_0x4771aa,_0x35dcbb(0x22b));fetch(scriptURL,{'method':_0x35dcbb(0x1ee),'mode':_0x35dcbb(0x21a),'body':JSON['stringify']({'lat':_0x5a5f78,'lng':_0x4771aa,'desa':_0x3411d8})})['then'](()=>{var _0x2305ff=_0x35dcbb;daftarPohon['push']({'lat':_0x5a5f78,'lng':_0x4771aa}),document[_0x2305ff(0x1eb)](_0x2305ff(0x241))[_0x2305ff(0x1f7)]=_0x3411d8;var _0x4c0b19=parseInt(document[_0x2305ff(0x1eb)](_0x2305ff(0x22a))[_0x2305ff(0x1f7)]);document[_0x2305ff(0x1eb)](_0x2305ff(0x22a))['innerText']=_0x4c0b19+0x1,_0x3b57d9[_0x2305ff(0x1fc)]({'fillColor':'#2ecc71'});});}function getDistance(_0x4b7911,_0x15ebd3,_0x5dd9e4,_0x1fb488){var _0x4ed982=_0x24f4d1,_0x53fd68=0x6136b8,_0x60265a=(_0x5dd9e4-_0x4b7911)*Math['PI']/0xb4,_0x330d5a=(_0x1fb488-_0x15ebd3)*Math['PI']/0xb4,_0x3c3c1a=Math[_0x4ed982(0x240)](_0x60265a/0x2)*Math[_0x4ed982(0x240)](_0x60265a/0x2)+Math[_0x4ed982(0x244)](_0x4b7911*Math['PI']/0xb4)*Math[_0x4ed982(0x244)](_0x5dd9e4*Math['PI']/0xb4)*Math[_0x4ed982(0x240)](_0x330d5a/0x2)*Math[_0x4ed982(0x240)](_0x330d5a/0x2);return _0x53fd68*0x2*Math[_0x4ed982(0x22c)](Math[_0x4ed982(0x246)](_0x3c3c1a),Math['sqrt'](0x1-_0x3c3c1a));}async function hapusTitik(_0x485700,_0x581c00,_0x43ac33){var _0x3c8244=_0x24f4d1;if(!confirm(_0x3c8244(0x23d)))return;_0x43ac33[_0x3c8244(0x1f7)]=_0x3c8244(0x225);try{await fetch(scriptURL,{'method':_0x3c8244(0x1ee),'mode':_0x3c8244(0x21a),'body':JSON[_0x3c8244(0x1fe)]({'action':_0x3c8244(0x1e5),'lat':_0x485700,'lng':_0x581c00})}),alert(_0x3c8244(0x1f3)),location[_0x3c8244(0x247)]();}catch(_0x43113b){alert('Gagal\x20menghapus\x20titik.'),_0x43ac33[_0x3c8244(0x1f7)]='Hapus\x20Titik';}}const laporanCSV=_0x24f4d1(0x201);function bukaLaporan(){var _0x467c61=_0x24f4d1;document[_0x467c61(0x1eb)]('modalLaporan')['style'][_0x467c61(0x21f)]='flex',document[_0x467c61(0x1eb)](_0x467c61(0x22e))[_0x467c61(0x228)]=_0x467c61(0x216),fetch(laporanCSV)[_0x467c61(0x226)](_0x421457=>_0x421457['text']())[_0x467c61(0x226)](_0x2c556c=>{var _0x18cdf5=_0x467c61;const _0x5da7ff=_0x2c556c[_0x18cdf5(0x1fd)]()[_0x18cdf5(0x23c)]('\x0a');let _0x422258=_0x18cdf5(0x213);for(let _0x1b5aca=0x1;_0x1b5aca<_0x5da7ff[_0x18cdf5(0x23f)];_0x1b5aca++){const _0x17c8c5=_0x5da7ff[_0x1b5aca]['split'](',');_0x17c8c5[0x0]&&(_0x422258+=_0x18cdf5(0x1fb)[_0x18cdf5(0x248)](_0x17c8c5[0x0][_0x18cdf5(0x202)](/"/g,''),_0x18cdf5(0x200))[_0x18cdf5(0x248)](_0x17c8c5[0x1],_0x18cdf5(0x1e1)));}_0x422258+=_0x18cdf5(0x1f8),document[_0x18cdf5(0x1eb)](_0x18cdf5(0x22e))[_0x18cdf5(0x228)]=_0x422258;})[_0x467c61(0x1ea)](()=>{var _0x42e58a=_0x467c61;document[_0x42e58a(0x1eb)](_0x42e58a(0x22e))[_0x42e58a(0x228)]=_0x42e58a(0x20b);});}
 
-    // Watermark Kredit Permanen di Pojok Kanan Bawah Peta
-    map.attributionControl.addAttribution('Inovasi WebGIS: <a href="https://www.youtube.com/channel/UC7ntNqN7r8pYas4xCz7wIZA" target="_blank"><b>Eko Tatag Suhono (@EkoTatag-AgriTech)</b></a>');
-
-    // 2. FUNGSI SUARA DIGITAL (Synthesizer)
-    function playClickSound() {
-        try {
-            const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-            const oscillator = audioCtx.createOscillator();
-            const gainNode = audioCtx.createGain();
-
-            oscillator.type = 'sine';
-            oscillator.frequency.setValueAtTime(800, audioCtx.currentTime);
-            oscillator.frequency.exponentialRampToValueAtTime(100, audioCtx.currentTime + 0.1);
-
-            gainNode.gain.setValueAtTime(0.1, audioCtx.currentTime);
-            gainNode.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.1);
-
-            oscillator.connect(gainNode);
-            gainNode.connect(audioCtx.destination);
-
-            oscillator.start();
-            oscillator.stop(audioCtx.currentTime + 0.1);
-        } catch (e) { console.log("Audio Error"); }
-    }
-
-    // 3. LAYER SATELIT GOOGLE
-    L.tileLayer('https://{s}.google.com/vt/lyrs=s,h&x={x}&y={y}&z={z}', {
-        maxZoom: 22, maxNativeZoom: 20, subdomains:['mt0','mt1','mt2','mt3'],
-        attribution: 'Google Satellite'
-    }).addTo(map);
-
-    // 4. POSISI GPS PENGGUNA
-    map.locate({setView: false, watch: false});
-    map.on('locationfound', function(e) {
-        if (window.myLocationMarker) {
-            window.myLocationMarker.setLatLng(e.latlng);
-        } else {
-            window.myLocationMarker = L.marker(e.latlng).addTo(map)
-                .bindPopup("Posisi Anda saat ini").openPopup();
-        }
-    });
-
-    // 5. LOAD AREA DESA (TopoJSON) & DATA SHEET
-    fetch('batas_pakis.json')
-        .then(res => res.json())
-        .then(topoData => {
-            var objectName = Object.keys(topoData.objects)[0];
-            var geoData = topojson.feature(topoData, topoData.objects[objectName]);
-
-            geoLayer = L.geoJSON(geoData, {
-                style: { color: "#00ffff", weight: 1.5, fillOpacity: 0.05 }
-            }).addTo(map);
-            map.fitBounds(geoLayer.getBounds());
-            loadExistingData(); 
-        });
-
-    function loadExistingData() {
-        fetch(scriptURL)
-            .then(res => res.json())
-            .then(data => {
-                data.forEach(p => {
-                    daftarPohon.push({lat: p.lat, lng: p.lng});
-                    tambahMarkerKePeta(p.lat, p.lng, "saved");
-                });
-                document.getElementById('total-pohon').innerText = data.length;
-                document.getElementById('loading-status').innerText = "Data Sinkron (" + data.length + ")";
-            })
-            .catch(err => {
-                document.getElementById('loading-status').innerText = "Gagal memuat data";
-            });
-    }
-
-    // 6. MANAJEMEN MARKER
-    function tambahMarkerKePeta(lat, lng, status = "saved") {
-        var color = (status === "saved") ? "#2ecc71" : "#f1c40f";
-        var marker = L.circleMarker([lat, lng], {
-            radius: 10, color: '#fff', fillColor: color, fillOpacity: 0.8, weight: 3
-        }).addTo(map);
-
-        marker.on('click', function(e) {
-            map.setView(e.target.getLatLng(), 20);
-        });
-
-        var gmapsURL = `https://google.com/maps?q=${lat},${lng}`;
-        var popupContent = `
-            <div style="text-align:center; min-width:150px;">
-                <b>Pohon Kelapa</b><br>
-                <small>${lat.toFixed(6)}, ${lng.toFixed(6)}</small><br>
-                <a href="${gmapsURL}" target="_blank" class="btn-route">🚗 Cek Rute</a>
-                <button onclick="hapusTitik(${lat}, ${lng}, this)" class="btn-delete">Hapus Titik</button>
-            </div>`;
-        marker.bindPopup(popupContent);
-        return marker;
-    }
-
-    // 7. INTERAKSI SIMPAN DATA (Deteksi NAME_4)
-    map.on('click', function(e) {
-        if (!geoLayer) return;
-        var lat = e.latlng.lat;
-        var lng = e.latlng.lng;
-
-        for (let p of daftarPohon) {
-            if (getDistance(lat, lng, p.lat, p.lng) < 4) {
-                alert("Terlalu dekat (minimal 4m)!");
-                return;
-            }
-        }
-
-        var match = leafletPip.pointInLayer([lng, lat], geoLayer);
-        if (match.length > 0) {
-            var poligonDesa = match.find(layer => layer.feature && layer.feature.properties && layer.feature.properties.NAME_4);
-            if (poligonDesa) {
-                var desa = poligonDesa.feature.properties.NAME_4;
-                simpanTitik(lat, lng, desa);
-            } else {
-                alert("Klik berada di dalam batas kecamatan, namun nama desa (NAME_4) tidak ditemukan.");
-            }
-        } else {
-            alert("Klik di luar area Kecamatan Pakis!");
-        }
-    });
-
-    function simpanTitik(lat, lng, desa) {
-        playClickSound();
-        if (navigator.vibrate) navigator.vibrate(50);
-
-        document.getElementById('nama-desa').innerText = "Menyimpan...";
-        var tempMarker = tambahMarkerKePeta(lat, lng, "loading");
-
-        fetch(scriptURL, {
-            method: 'POST',
-            mode: 'no-cors',
-            body: JSON.stringify({ lat: lat, lng: lng, desa: desa })
-        }).then(() => {
-            daftarPohon.push({lat: lat, lng: lng});
-            document.getElementById('nama-desa').innerText = desa;
-            var currentTotal = parseInt(document.getElementById('total-pohon').innerText);
-            document.getElementById('total-pohon').innerText = currentTotal + 1;
-            tempMarker.setStyle({fillColor: '#2ecc71'});
-        });
-    }
-
-    // 8. FUNGSI UTILITAS
-    function getDistance(lat1, lon1, lat2, lon2) {
-        var R = 6371000;
-        var dLat = (lat2-lat1) * Math.PI / 180;
-        var dLon = (lon2-lon1) * Math.PI / 180;
-        var a = Math.sin(dLat/2) * Math.sin(dLat/2) +
-                Math.cos(lat1*Math.PI/180) * Math.cos(lat2*Math.PI/180) * Math.sin(dLon/2) * Math.sin(dLon/2);
-        return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
-    }
-
-    async function hapusTitik(lat, lng, btn) {
-        if (!confirm("Hapus titik ini?")) return;
-        btn.innerText = "Menghapus...";
-        try {
-            await fetch(scriptURL, {
-                method: 'POST', mode: 'no-cors',
-                body: JSON.stringify({ action: "delete", lat: lat, lng: lng })
-            });
-            alert("Permintaan hapus terkirim. Muat ulang peta untuk memastikan.");
-            location.reload();
-        } catch (e) {
-            alert("Gagal menghapus titik.");
-            btn.innerText = "Hapus Titik";
-        }
-    }
 </script>
 </body>
 </html>
