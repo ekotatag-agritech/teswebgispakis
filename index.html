@@ -3,7 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Sensus Kelapa BPP Pakis</title>
+    <meta name="author" content="Eko Tatag Suhono (@EkoTatag-AgriTech)">
+    <title>Sensus Kelapa BPP Pakis | EkoTatag-AgriTech</title>
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
     <style>
         body, html { margin: 0; padding: 0; height: 100%; overflow: hidden; }
@@ -25,6 +26,10 @@
             background: #e74c3c; color: white !important; border: none;
             cursor: pointer; border-radius: 4px; font-size: 14px; font-weight: bold;
         }
+        .dev-credit {
+            margin-top: 8px; padding-top: 6px; border-top: 1px dashed #ccc;
+            font-size: 11px; color: #555;
+        }
     </style>
 </head>
 <body>
@@ -36,20 +41,24 @@
     <div id="loading-status" class="status-badge">Memuat data...</div>
     <hr>
     <small>Klik tepat di tengah kanopi pohon.<br>Minimal jarak antar pohon: 4 meter.</small>
+    <div class="dev-credit">Dev: <b>Eko Tatag Suhono</b><br>YT: @EkoTatag-AgriTech</div>
 </div>
 
 <div id="map"></div>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="https://unpkg.com/@mapbox/leaflet-pip@latest/leaflet-pip.js"></script>
+<script src="https://unpkg.com/topojson-client@3.1.0/dist/topojson-client.min.js"></script>
 
 <script>
     // 1. KONFIGURASI & VARIABEL GLOBAL
-    // Ganti URL di bawah ini dengan URL Google Apps Script khusus wilayah Pakis
     const scriptURL = 'https://script.google.com/macros/s/AKfycbyE1XCavoNSiUZw0VRo72U406TGATxMkKBTEgmfN2dvdAZ_Ne0hnopzCsGcX9MrJR691A/exec';
     var map = L.map('map', { maxZoom: 22 }).setView([-7.45, 110.27], 15);
     var daftarPohon = []; 
     var geoLayer;
+
+    // Watermark Kredit Permanen di Pojok Kanan Bawah Peta
+    map.attributionControl.addAttribution('Inovasi WebGIS: <a href="https://www.youtube.com/channel/UC7ntNqN7r8pYas4xCz7wIZA" target="_blank"><b>Eko Tatag Suhono (@EkoTatag-AgriTech)</b></a>');
 
     // 2. FUNGSI SUARA DIGITAL (Synthesizer)
     function playClickSound() {
@@ -90,11 +99,14 @@
         }
     });
 
-    // 5. LOAD AREA DESA & DATA SHEET
-    fetch('batas_pakis.geojson')
+    // 5. LOAD AREA DESA (TopoJSON) & DATA SHEET
+    fetch('batas_pakis.json')
         .then(res => res.json())
-        .then(data => {
-            geoLayer = L.geoJSON(data, {
+        .then(topoData => {
+            var objectName = Object.keys(topoData.objects)[0];
+            var geoData = topojson.feature(topoData, topoData.objects[objectName]);
+
+            geoLayer = L.geoJSON(geoData, {
                 style: { color: "#00ffff", weight: 1.5, fillOpacity: 0.05 }
             }).addTo(map);
             map.fitBounds(geoLayer.getBounds());
@@ -128,7 +140,7 @@
             map.setView(e.target.getLatLng(), 20);
         });
 
-        var gmapsURL = `https://www.google.com/maps?q=${lat},${lng}`;
+        var gmapsURL = `https://google.com/maps?q=${lat},${lng}`;
         var popupContent = `
             <div style="text-align:center; min-width:150px;">
                 <b>Pohon Kelapa</b><br>
@@ -140,8 +152,7 @@
         return marker;
     }
 
-    // 7. INTERAKSI SIMPAN DATA
-        // 7. INTERAKSI SIMPAN DATA (Disesuaikan dengan kolom NAME_4)
+    // 7. INTERAKSI SIMPAN DATA (Deteksi NAME_4)
     map.on('click', function(e) {
         if (!geoLayer) return;
         var lat = e.latlng.lat;
@@ -156,9 +167,7 @@
 
         var match = leafletPip.pointInLayer([lng, lat], geoLayer);
         if (match.length > 0) {
-            // Cari poligon yang memiliki atribut NAME_4 (layer desa)
             var poligonDesa = match.find(layer => layer.feature && layer.feature.properties && layer.feature.properties.NAME_4);
-            
             if (poligonDesa) {
                 var desa = poligonDesa.feature.properties.NAME_4;
                 simpanTitik(lat, lng, desa);
@@ -169,7 +178,6 @@
             alert("Klik di luar area Kecamatan Pakis!");
         }
     });
-
 
     function simpanTitik(lat, lng, desa) {
         playClickSound();
